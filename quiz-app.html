@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React Quiz App</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fadeIn { animation: fadeIn 0.3s ease-out; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        function QuizApp() {
+            const questions = [
+                {
+                    id: 1,
+                    question: "What does HTML stand for?",
+                    options: [
+                        "Hyper Text Markup Language",
+                        "High Tech Modern Language",
+                        "Home Tool Markup Language",
+                        "Hyperlinks and Text Markup Language"
+                    ],
+                    correct: 0
+                },
+                {
+                    id: 2,
+                    question: "Which language is used for styling web pages?",
+                    options: ["Python", "CSS", "Java", "C++"],
+                    correct: 1
+                },
+                {
+                    id: 3,
+                    question: "What does CSS stand for?",
+                    options: [
+                        "Creative Style Sheets",
+                        "Cascading Style Sheets",
+                        "Computer Style Sheets",
+                        "Colorful Style Sheets"
+                    ],
+                    correct: 1
+                },
+                {
+                    id: 4,
+                    question: "Which is NOT a JavaScript framework?",
+                    options: ["React", "Angular", "Vue", "Django"],
+                    correct: 3
+                },
+                {
+                    id: 5,
+                    question: "What year was JavaScript created?",
+                    options: ["1995", "2000", "1990", "2005"],
+                    correct: 0
+                },
+                {
+                    id: 6,
+                    question: "What does DOM stand for?",
+                    options: [
+                        "Document Object Model",
+                        "Data Object Model",
+                        "Digital Objective Module",
+                        "Display Output Method"
+                    ],
+                    correct: 0
+                },
+                {
+                    id: 7,
+                    question: "Which company developed JavaScript?",
+                    options: ["Microsoft", "Netscape", "Google", "Apple"],
+                    correct: 1
+                },
+                {
+                    id: 8,
+                    question: "What is the correct syntax for a JavaScript function?",
+                    options: [
+                        "function myFunc()",
+                        "def myFunc()",
+                        "func myFunc()",
+                        "function:myFunc()"
+                    ],
+                    correct: 0
+                }
+            ];
+
+            const [currentQuestion, setCurrentQuestion] = useState(0);
+            const [selectedAnswer, setSelectedAnswer] = useState(null);
+            const [score, setScore] = useState(0);
+            const [showResult, setShowResult] = useState(false);
+            const [answeredQuestions, setAnsweredQuestions] = useState([]);
+
+            const handleAnswer = (index) => {
+                if (selectedAnswer !== null) return;
+
+                setSelectedAnswer(index);
+                const isCorrect = index === questions[currentQuestion].correct;
+                
+                if (isCorrect) {
+                    setScore(score + 1);
+                }
+
+                setAnsweredQuestions([...answeredQuestions, {
+                    question: questions[currentQuestion].question,
+                    selectedAnswer: index,
+                    correctAnswer: questions[currentQuestion].correct,
+                    isCorrect
+                }]);
+            };
+
+            const nextQuestion = () => {
+                if (currentQuestion < questions.length - 1) {
+                    setCurrentQuestion(currentQuestion + 1);
+                    setSelectedAnswer(null);
+                } else {
+                    setShowResult(true);
+                }
+            };
+
+            const restartQuiz = () => {
+                setCurrentQuestion(0);
+                setSelectedAnswer(null);
+                setScore(0);
+                setShowResult(false);
+                setAnsweredQuestions([]);
+            };
+
+            if (showResult) {
+                const percentage = (score / questions.length) * 100;
+                
+                return (
+                    <div className="min-h-screen bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center p-4">
+                        <div className="bg-white rounded-3xl shadow-2xl p-12 max-w-2xl w-full text-center animate-fadeIn">
+                            <div className="mb-8">
+                                <div className="text-8xl mb-4">🏆</div>
+                                <h1 className="text-5xl font-black text-gray-800 mb-2">Quiz Complete!</h1>
+                                <p className="text-xl text-gray-600">Here's how you did</p>
+                            </div>
+
+                            <div className="mb-8">
+                                <div className="text-7xl font-black bg-gradient-to-r from-indigo-600 to-pink-600 bg-clip-text text-transparent mb-4">
+                                    {score}/{questions.length}
+                                </div>
+                                <div className="text-2xl font-bold text-gray-700">
+                                    {percentage.toFixed(0)}% Correct
+                                </div>
+                                <div className="mt-4 text-xl font-semibold text-gray-600">
+                                    {percentage >= 80 ? "🎉 Excellent!" : percentage >= 60 ? "👍 Good Job!" : "📚 Keep Learning!"}
+                                </div>
+                            </div>
+
+                            <div className="mb-8 space-y-4 text-left max-h-96 overflow-y-auto">
+                                {answeredQuestions.map((answer, index) => (
+                                    <div key={index} className="bg-gray-50 rounded-xl p-4 border-2 border-gray-200">
+                                        <div className="flex items-start gap-3">
+                                            <div className="text-2xl">
+                                                {answer.isCorrect ? "✅" : "❌"}
+                                            </div>
+                                            <div className="flex-1">
+                                                <p className="font-semibold text-gray-800 mb-1">Q{index + 1}: {answer.question}</p>
+                                                {!answer.isCorrect && (
+                                                    <p className="text-sm text-red-600">
+                                                        Your answer: {questions[index].options[answer.selectedAnswer]}
+                                                    </p>
+                                                )}
+                                                <p className="text-sm text-green-600 font-semibold">
+                                                    ✓ Correct: {questions[index].options[answer.correctAnswer]}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <button
+                                onClick={restartQuiz}
+                                className="bg-gradient-to-r from-indigo-600 to-pink-600 text-white px-8 py-4 rounded-2xl font-bold text-lg hover:scale-105 transition-transform shadow-xl"
+                            >
+                                🔄 Try Again
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center p-4">
+                    <div className="bg-white rounded-3xl shadow-2xl p-8 max-w-3xl w-full animate-fadeIn">
+                        <div className="flex items-center justify-between mb-8">
+                            <div className="flex items-center gap-3">
+                                <div className="w-14 h-14 bg-gradient-to-br from-indigo-600 to-pink-600 rounded-2xl flex items-center justify-center text-3xl">
+                                    🧠
+                                </div>
+                                <div>
+                                    <h1 className="text-3xl font-black text-gray-800">Web Dev Quiz</h1>
+                                    <p className="text-sm text-gray-600">Test your knowledge!</p>
+                                </div>
+                            </div>
+                            <div className="text-right">
+                                <div className="text-4xl font-black text-indigo-600">{score}</div>
+                                <div className="text-sm text-gray-600">Score</div>
+                            </div>
+                        </div>
+
+                        <div className="mb-8">
+                            <div className="flex justify-between items-center mb-2">
+                                <span className="text-sm font-semibold text-gray-700">
+                                    Question {currentQuestion + 1} of {questions.length}
+                                </span>
+                                <span className="text-sm font-semibold text-indigo-600">
+                                    {Math.round(((currentQuestion + 1) / questions.length) * 100)}%
+                                </span>
+                            </div>
+                            <div className="w-full bg-gray-200 rounded-full h-3">
+                                <div
+                                    className="bg-gradient-to-r from-indigo-600 to-pink-600 h-3 rounded-full transition-all duration-500"
+                                    style={{ width: `${((currentQuestion + 1) / questions.length) * 100}%` }}
+                                ></div>
+                            </div>
+                        </div>
+
+                        <div className="mb-8">
+                            <h2 className="text-2xl font-bold text-gray-800 mb-6">
+                                {questions[currentQuestion].question}
+                            </h2>
+
+                            <div className="space-y-4">
+                                {questions[currentQuestion].options.map((option, index) => {
+                                    const isSelected = selectedAnswer === index;
+                                    const isCorrect = index === questions[currentQuestion].correct;
+                                    const showCorrect = selectedAnswer !== null && isCorrect;
+                                    const showWrong = selectedAnswer !== null && isSelected && !isCorrect;
+
+                                    return (
+                                        <button
+                                            key={index}
+                                            onClick={() => handleAnswer(index)}
+                                            disabled={selectedAnswer !== null}
+                                            className={`w-full p-5 rounded-2xl font-semibold text-left transition-all duration-300 border-2 ${
+                                                showCorrect
+                                                    ? 'bg-green-100 border-green-500 text-green-800'
+                                                    : showWrong
+                                                    ? 'bg-red-100 border-red-500 text-red-800'
+                                                    : isSelected
+                                                    ? 'bg-indigo-100 border-indigo-500 text-indigo-800'
+                                                    : 'bg-gray-50 border-gray-200 hover:bg-indigo-50 hover:border-indigo-300 text-gray-800'
+                                            } ${selectedAnswer === null ? 'cursor-pointer hover:scale-102' : 'cursor-not-allowed'}`}
+                                        >
+                                            <div className="flex items-center justify-between">
+                                                <span>{option}</span>
+                                                {showCorrect && <span className="text-2xl">✅</span>}
+                                                {showWrong && <span className="text-2xl">❌</span>}
+                                            </div>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {selectedAnswer !== null && (
+                            <button
+                                onClick={nextQuestion}
+                                className="w-full bg-gradient-to-r from-indigo-600 to-pink-600 text-white py-4 rounded-2xl font-bold text-lg hover:scale-105 transition-transform shadow-xl"
+                            >
+                                {currentQuestion < questions.length - 1 ? 'Next Question →' : 'See Results 🏆'}
+                            </button>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<QuizApp />);
+    </script>
+</body>
+</html>
